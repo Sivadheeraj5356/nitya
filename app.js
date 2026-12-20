@@ -88,15 +88,13 @@
 })();
 // PWA
 if ('serviceWorker' in navigator){
-  window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
-  // when a new service worker takes over (e.g. after a site update), reload once so the fresh page shows
-  var _swr=false;
-  navigator.serviceWorker.addEventListener('controllerchange', function(){
-    if(_swr) return; _swr=true;
-    try{ if(sessionStorage.getItem('nitya-swr')) return; sessionStorage.setItem('nitya-swr','1'); }catch(e){}
-    location.reload();
-  });
-}
+    // Resolve against the shared bundle, including on nested verse pages.
+    var bundle = document.currentScript;
+    var worker = new URL('sw.js', bundle && bundle.src || location.href);
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register(worker.href).catch(function(){});
+    });
+  }
 // server voice: used when the browser has no voice for the selected language.
 // NITYA_TTS_SPEAK(text, {lang, gender, deity, onstart, onend}) -> {cancel()} or null if it can't speak at all.
 window.NITYA_TTS_EP = 'https://nitya-ask.sivadheeraj5356.workers.dev/tts';
